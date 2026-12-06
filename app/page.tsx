@@ -73,9 +73,44 @@ export default function Home() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
     window.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = open ? "hidden" : "";
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [open]);
+
+  useEffect(() => {
+    const targets = document.querySelectorAll<HTMLElement>(".reveal-on-scroll");
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      targets.forEach((target) => target.classList.add("is-visible"));
+      return;
+    }
+
+    document.documentElement.classList.add("has-scroll-reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -24px 0px" },
+    );
+
+    targets.forEach((target) => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove("has-scroll-reveal");
+    };
+  }, []);
 
   return (
     <div dir={c.dir} className={lang === "ar" ? "ar" : ""}>
@@ -104,9 +139,9 @@ export default function Home() {
         </div>
       </header>
 
-      <section id="vision" className="hero">
+      <section id="vision" className="hero reveal-on-scroll">
         <span className="pill mono">
-          <Sparkles size={16} /> {c.badge}
+          <Sparkles className="hero-sparkle" size={16} /> {c.badge}
         </span>
         <h1>
           <span className="white">{c.h1a}</span>
@@ -123,14 +158,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="profile" className="sec">
+      <section id="profile" className="sec reveal-on-scroll">
         <span className="pill mono">{c.profTag}</span>
         <h2>{c.profTitle}</h2>
-        <div className="profile-card">
+        <div className="profile-card reveal-on-scroll">
           <div className="photo-wrap">
             <div className="photo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={links.photo} alt={c.name} />
+              <img src={links.photo} alt={c.name} loading="lazy" decoding="async" />
               <span className="photo-tag">{c.photoTag}</span>
             </div>
             <span className="avail mono">
@@ -153,7 +188,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="metrics" className="sec">
+      <section id="metrics" className="sec reveal-on-scroll">
         <span className="pill mono">{c.metTag}</span>
         <h2>{c.metTitle}</h2>
         <div className="grid4">
@@ -167,19 +202,22 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="projects" className="sec wide">
+      <section id="projects" className="sec wide reveal-on-scroll">
         <span className="pill mono">{c.projTag}</span>
         <h2>{c.projTitle}</h2>
         <div className="grid3 projects">
           {projects.map((p) => {
             const x = p[lang];
             return (
-              <article className="card proj" key={p.id}>
+              <article
+                className={`card proj reveal-on-scroll${open === p.id ? " is-selected" : ""}`}
+                key={p.id}
+              >
                 <div className="thumb">
                   <span className="tag mono">{p.tag[lang]}</span>
                   {p.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.image} alt={x.title} />
+                    <img src={p.image} alt={x.title} loading="lazy" decoding="async" />
                   ) : (
                     <span className="thumb-title">{x.title}</span>
                   )}
@@ -226,13 +264,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="toolkit" className="sec">
+      <section id="toolkit" className="sec reveal-on-scroll">
         <span className="pill mono">{c.toolTag}</span>
         <h2>{c.toolTitle}</h2>
         <p className="sub">{c.toolSub}</p>
         <div className="grid3 narrow">
           {toolkit.map((k) => (
-            <div className="card tool" key={k.icon}>
+            <div className="card tool reveal-on-scroll" key={k.icon}>
               <div className="icon">{icons[k.icon]}</div>
               <h4>{k[lang][0]}</h4>
               <p className="muted">{k[lang][1]}</p>
@@ -241,13 +279,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className="sec">
+      <section id="contact" className="sec reveal-on-scroll">
         <span className="pill mono">{c.conTag}</span>
         <h2>{c.conTitle}</h2>
         <p className="sub">{c.conSub}</p>
         <div className="contacts">
           <a
-            className="card contact"
+            className="card contact reveal-on-scroll"
             href={links.whatsapp}
             target="_blank"
             rel="noreferrer"
@@ -257,7 +295,7 @@ export default function Home() {
             <span className="mono">{c.wa[1]}</span>
           </a>
           <a
-            className="card contact"
+            className="card contact reveal-on-scroll"
             href={links.github}
             target="_blank"
             rel="noreferrer"
@@ -267,7 +305,7 @@ export default function Home() {
             <span className="mono">{c.gh[1]}</span>
           </a>
           <a
-            className="card contact"
+            className="card contact reveal-on-scroll"
             href={links.linkedin}
             target="_blank"
             rel="noreferrer"
@@ -298,8 +336,22 @@ export default function Home() {
             >
               <X size={22} />
             </button>
+            <div className="modal-preview">
+              {sel.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={sel.image}
+                  alt={sel[lang].title}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span>{sel[lang].title}</span>
+              )}
+            </div>
             <p className="kind mono">{sel[lang].kind}</p>
             <h3>{sel[lang].title}</h3>
+            <p className="modal-short">{sel[lang].short}</p>
             {sel[lang].idea && <p className="quote">{sel[lang].idea}</p>}
             <h5>{c.L.problem}</h5>
             <p>{sel[lang].problem}</p>

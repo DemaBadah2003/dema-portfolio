@@ -6,7 +6,7 @@ export const links = {
   linkedin: "https://www.linkedin.com/in/dema-badah/",
   whatsapp: "https://wa.me/970568725072",
   cv: "/cv.pdf", // ضعي الملف في public/cv.pdf
-  photo: "/me.jpg", // ضعي صورتك في public/me.jpg
+  photo: "/me.svg",
 };
 
 type L = {
@@ -37,6 +37,7 @@ export const projects: {
     demo: "https://lnkd.in/gQQQt3gK",
     github: "https://lnkd.in/gHznSKsW",
     stack: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "MapLibre GL JS"],
+    image: "/aidmap.png",
     en: {
       kind: "NEXT.JS / MAPLIBRE / OPENSTREETMAP",
       title: "AidMap",
@@ -88,6 +89,7 @@ export const projects: {
     demo: "https://lnkd.in/d9v7N6FT",
     github: "https://lnkd.in/dYwB4EPc",
     stack: ["Next.js", "TypeScript", "Prisma", "NextAuth", "Zustand"],
+    image: "/storeDema.png",
     en: {
       kind: "NEXT.JS / PRISMA / NEXTAUTH / ZUSTAND",
       title: "Dema Store",
